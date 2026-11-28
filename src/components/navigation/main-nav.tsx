@@ -3,22 +3,14 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
-
-interface NavItem {
-  title: string
-  href: string
-}
-
-const navItems: NavItem[] = [
-  { title: '홈', href: '/' },
-]
+import { NAV_ITEMS } from '@/config/navigation'
 
 export function MainNav() {
   const pathname = usePathname()
 
   return (
     <nav className="flex items-center space-x-6 lg:space-x-8">
-      {navItems.map(item => (
+      {NAV_ITEMS.map(item => (
         <Link
           key={item.href}
           href={item.href}

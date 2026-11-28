@@ -19,28 +19,21 @@ export function Header() {
     <header className="bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50 w-full border-b backdrop-blur">
       <Container>
         <div className="flex h-16 items-center justify-between">
-          {/* Logo */}
+          {/* 로고 및 데스크톱 내비게이션 */}
           <div className="flex items-center gap-6">
             <Link href="/" className="flex items-center space-x-2">
-              <span className="text-xl font-bold">NextJS Starter</span>
+              <span className="text-xl font-bold">fin-wiki-cms</span>
             </Link>
 
-            {/* Desktop Navigation */}
             {!isMobile && <MainNav />}
           </div>
 
-          {/* Right Side */}
+          {/* 우측 영역 */}
+          {/* TODO: 검색창 (F009, F011)은 MVP 후속 작업으로 이곳에 추가 예정 */}
           <div className="flex items-center gap-4">
-            {!isMobile && (
-              <Link href="/login">
-                <Button variant="outline" size="sm">
-                  로그인
-                </Button>
-              </Link>
-            )}
             <ThemeToggle />
 
-            {/* Mobile Menu Button */}
+            {/* 모바일 메뉴 버튼 */}
             {isMobile && (
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <SheetTrigger asChild>
