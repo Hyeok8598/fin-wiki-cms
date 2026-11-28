@@ -1,6 +1,6 @@
 # 🤖 Claude Code 개발 지침
 
-**claude-nextjs-starters**는 Next.js 15.5.3 + React 19 기반 모던 웹 애플리케이션 스타터 템플릿입니다.
+**fin-wiki-cms**는 여신 업무의 금융 용어, 업무 개념, 업무 프로세스를 Notion CMS 기반 웹 위키로 제공하는 Next.js 15.5.3 + React 19 애플리케이션입니다.
 
 ## 🛠️ 핵심 기술 스택
 

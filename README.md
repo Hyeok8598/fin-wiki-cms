@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# fin-wiki-cms
 
-## Getting Started
+여신 업무의 금융 용어, 업무 개념, 업무 프로세스를 Notion CMS 기반의 웹 위키로 제공합니다.
 
-First, run the development server:
+## 🎯 프로젝트 개요
+
+- **목적**: 여신 업무의 금융 용어, 업무 개념, 업무 프로세스를 Notion CMS 기반의 웹 위키로 제공해 업무 지식 탐색 비용을 줄인다.
+- **범위**: MVP는 공개 열람만 제공한다. 콘텐츠 편집은 Notion에서 수행하며, 회원가입/로그인, 북마크, 댓글 등은 MVP 이후 기능이다.
+- **사용자**: 여신 업무 지식을 찾아 시스템 설계와 개발에 활용하려는 금융 IT 개발자 (공개 열람 사용자).
+
+## 📱 주요 페이지
+
+1. **홈** - 용어 / 업무 개념 / 업무 프로세스 카테고리 카드, 검색창
+2. **용어 목록** - 공개된 금융 용어를 가나다·알파벳 순으로 나열
+3. **용어 상세** - 용어명, 영문명, 정의, 관련 항목
+4. **업무 개념 목록** - 공개된 업무 개념을 제목 순으로 나열
+5. **업무 개념 상세** - 개념 요약, 본문, 관련 용어/개념
+6. **업무 프로세스 목록** - 공개된 업무 프로세스를 제목 순으로 나열
+7. **업무 프로세스 상세** - 프로세스 개요와 순서대로 정렬된 단계 목록
+8. **검색 결과** - 용어 / 개념 / 프로세스를 유형별로 표시
+9. **찾을 수 없음** - 존재하지 않거나 비공개인 항목 접근 시 안내와 홈 이동 버튼
+
+## ⚡ 핵심 기능
+
+| ID   | 기능                    | 설명                                                                    |
+| ---- | ----------------------- | ----------------------------------------------------------------------- |
+| F001 | 홈 카테고리 안내        | 3개 카테고리 진입 카드 제공                                             |
+| F002 | 용어 목록 조회          | 공개 용어 가나다·알파벳 순 나열                                         |
+| F003 | 용어 상세 조회          | 용어명, 영문명, 정의, 관련 항목 표시                                    |
+| F004 | 업무 개념 목록 조회     | 공개 개념 제목 순 나열                                                  |
+| F005 | 업무 개념 상세 조회     | 개념 요약, 본문, 관련 용어 표시                                         |
+| F006 | 업무 프로세스 목록 조회 | 공개 프로세스 제목 순 나열                                              |
+| F007 | 업무 프로세스 상세 조회 | 프로세스 개요와 순서별 단계 목록 표시                                   |
+| F008 | Notion 콘텐츠 렌더링    | Notion 본문 블록(제목, 문단, 목록, 표, 이미지) 렌더링, 공개 항목만 노출 |
+| F009 | 키워드 검색             | 용어명, 영문명, 개념명, 프로세스명 기준 검색, 유형별 결과               |
+| F010 | 관련 항목 이동          | 상세 페이지의 관련 용어/개념 링크로 이동                                |
+| F011 | 헤더 내비게이션         | 홈, 용어, 업무 개념, 업무 프로세스, 검색 메뉴와 검색창                  |
+| F012 | 콘텐츠 없음 안내        | 존재하지 않거나 비공개 항목 접근 시 안내와 홈 이동 버튼                 |
+
+## 🛠️ 기술 스택
+
+- **Framework**: Next.js 15.5.3 (App Router + Turbopack)
+- **Runtime**: React 19.1.0, TypeScript 5
+- **Styling**: TailwindCSS v4, shadcn/ui (new-york style), Radix UI, Lucide Icons
+- **Forms**: React Hook Form, Zod
+- **CMS**: Notion (데이터베이스 4종: 용어, 업무 개념, 업무 프로세스, 프로세스 단계), `@notionhq/client` 5.32.0
+- **Tooling**: ESLint, Prettier, Husky, lint-staged
+
+## 🚀 시작하기
+
+### 1. 의존성 설치
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. 환경 변수 설정
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+# Windows (PowerShell)
+Copy-Item .env.example .env
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# macOS / Linux
+cp .env.example .env
+```
 
-## Learn More
+`.env` 파일에 Notion API 키와 데이터베이스 ID 4종을 입력합니다. `.env` 파일은 Git에 커밋되지 않습니다.
 
-To learn more about Next.js, take a look at the following resources:
+### 3. 실행
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+# 개발 서버 (http://localhost:3000)
+npm run dev
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# 프로덕션 빌드
+npm run build
 
-## Deploy on Vercel
+# 타입 / 린트 / 포맷 검사 통합 실행
+npm run check-all
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 📋 개발 상태
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- ✅ 기본 프로젝트 구조 설정 (레이아웃, 헤더, 푸터, 내비게이션 설정, 찾을 수 없음 페이지)
+- ⏳ 홈 카테고리 카드 (F001)
+- ⏳ Notion 데이터 조회 및 목록/상세 페이지 (F002–F007)
+- ⏳ Notion 콘텐츠 렌더링 (F008) 및 관련 항목 이동 (F010)
+- ⏳ 키워드 검색 (F009)
+
+## 📖 문서
+
+- [PRD](./docs/PRD.md) - 상세 요구사항
+- [개발 가이드](./CLAUDE.md) - 개발 지침
+- [프로젝트 구조](./docs/guides/project-structure.md)
+- [스타일링 가이드](./docs/guides/styling-guide.md)
+- [컴포넌트 패턴](./docs/guides/component-patterns.md)
+- [Next.js 15 가이드](./docs/guides/nextjs-15.md)
+- [폼 처리 가이드](./docs/guides/forms-react-hook-form.md)
