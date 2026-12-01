@@ -39,3 +39,5 @@ Thumbs.db
 
 # Generated files
 next-env.d.ts
+# shrimp task manager 상태 저장소 (MCP가 자동 기록)
+shrimp_data/
