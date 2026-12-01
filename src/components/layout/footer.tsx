@@ -1,4 +1,4 @@
-import { Container } from './container'
+import { Container } from '@/components/layout/container'
 
 export function Footer() {
   // 저작연도는 빌드 시점이 아닌 렌더링 시점의 연도를 사용
