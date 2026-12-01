@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { MainNav } from '@/components/navigation/main-nav'
 import { MobileNav } from '@/components/navigation/mobile-nav'
-import { Container } from './container'
+import { Container } from '@/components/layout/container'
 import { ThemeToggle } from '@/components/theme-toggle'
 
 export function Header() {
