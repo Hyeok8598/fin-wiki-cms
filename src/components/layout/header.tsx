@@ -1,40 +1,49 @@
 'use client'
 
 import { useState } from 'react'
-import { useMediaQuery } from 'usehooks-ts'
 import { Menu } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
 import { MainNav } from '@/components/navigation/main-nav'
 import { MobileNav } from '@/components/navigation/mobile-nav'
 import { Container } from '@/components/layout/container'
 import { ThemeToggle } from '@/components/theme-toggle'
 
+// 헤더 반응형 기준은 CSS breakpoint(md, 768px 이상이 데스크톱)로만 나눈다
+// JS 미디어 쿼리는 첫 렌더에 값이 없어 모바일에서 데스크톱 메뉴가 잠깐 보이는 문제가 있어 사용하지 않는다
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const isMobile = useMediaQuery('(max-width: 768px)')
 
   return (
     <header className="bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50 w-full border-b backdrop-blur">
       <Container>
-        <div className="flex h-16 items-center justify-between">
+        <div className="flex h-16 items-center justify-between gap-4">
           {/* 로고 및 데스크톱 내비게이션 */}
-          <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center space-x-2">
+          <div className="flex min-w-0 items-center gap-6">
+            <Link href="/" className="flex shrink-0 items-center space-x-2">
               <span className="text-xl font-bold">fin-wiki-cms</span>
             </Link>
 
-            {!isMobile && <MainNav />}
+            <div className="hidden md:block">
+              <MainNav />
+            </div>
           </div>
 
           {/* 우측 영역 */}
           {/* TODO: 검색창 (F009, F011)은 MVP 후속 작업으로 이곳에 추가 예정 */}
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-4">
             <ThemeToggle />
 
-            {/* 모바일 메뉴 버튼 */}
-            {isMobile && (
+            {/* 모바일 메뉴 버튼 (md 미만에서만 표시) */}
+            <div className="md:hidden">
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <SheetTrigger asChild>
                   <Button variant="ghost" size="icon">
@@ -43,10 +52,15 @@ export function Header() {
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+                  {/* 스크린 리더용 제목과 설명 (화면에는 표시하지 않음) */}
+                  <SheetHeader className="sr-only">
+                    <SheetTitle>메뉴</SheetTitle>
+                    <SheetDescription>사이트 메뉴 목록</SheetDescription>
+                  </SheetHeader>
                   <MobileNav onClose={() => setMobileMenuOpen(false)} />
                 </SheetContent>
               </Sheet>
-            )}
+            </div>
           </div>
         </div>
       </Container>
