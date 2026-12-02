@@ -1,13 +1,28 @@
+import { PageHeader } from '@/components/common/page-header'
 import { Container } from '@/components/layout/container'
+import { ItemListCard } from '@/components/wiki/item-list-card'
+import { wikiRepository } from '@/lib/data/wiki-repository'
 
-// F004: 업무 개념 목록 골격 (데이터 연동은 Task 009, 016에서 구현)
-export default function ConceptsPage() {
+// F004: 업무 개념 목록 (현재는 더미 데이터 기반 프리뷰, Task 009, 016에서 Notion 데이터로 교체)
+export default async function ConceptsPage() {
+  const concepts = await wikiRepository.getConcepts()
+
   return (
     <Container className="py-16">
-      <h1 className="text-3xl font-bold tracking-tight">업무 개념</h1>
-      <p className="text-muted-foreground mt-4">
-        업무 개념 목록은 준비 중입니다.
-      </p>
+      <PageHeader
+        title="업무 개념"
+        description="여신 업무의 개념과 요약 목록입니다."
+      />
+      <div className="mt-8 grid gap-4 md:grid-cols-2">
+        {concepts.map(concept => (
+          <ItemListCard
+            key={concept.id}
+            name={concept.name}
+            summary={concept.summary}
+            href={`/concepts/${concept.slug}`}
+          />
+        ))}
+      </div>
     </Container>
   )
 }

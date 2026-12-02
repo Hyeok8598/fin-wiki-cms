@@ -4,7 +4,7 @@ export interface NavItem {
 }
 
 // 헤더 내비게이션 메뉴 (PRD: F011, 메뉴 구조)
-// 헤더 검색창은 후속 Task에서 추가, 현재는 검색 페이지 링크만 둠
+// 데스크톱 헤더에는 검색 입력창이 있고, 모바일에서는 이 링크로 /search 페이지에 들어가 검색한다
 export const NAV_ITEMS: NavItem[] = [
   { title: '홈', href: '/' },
   { title: '용어', href: '/terms' },

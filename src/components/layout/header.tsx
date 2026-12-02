@@ -16,6 +16,7 @@ import { MainNav } from '@/components/navigation/main-nav'
 import { MobileNav } from '@/components/navigation/mobile-nav'
 import { Container } from '@/components/layout/container'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { SearchForm } from '@/components/wiki/search-form'
 
 // 헤더 반응형 기준은 CSS breakpoint(md, 768px 이상이 데스크톱)로만 나눈다
 // JS 미디어 쿼리는 첫 렌더에 값이 없어 모바일에서 데스크톱 메뉴가 잠깐 보이는 문제가 있어 사용하지 않는다
@@ -38,8 +39,12 @@ export function Header() {
           </div>
 
           {/* 우측 영역 */}
-          {/* TODO: 검색창 (F009, F011)은 MVP 후속 작업으로 이곳에 추가 예정 */}
           <div className="flex shrink-0 items-center gap-4">
+            {/* 데스크톱 검색창 (F009, F011): 모바일은 /search 페이지에서 검색한다 */}
+            <div className="hidden w-64 md:block">
+              <SearchForm />
+            </div>
+
             <ThemeToggle />
 
             {/* 모바일 메뉴 버튼 (md 미만에서만 표시) */}
