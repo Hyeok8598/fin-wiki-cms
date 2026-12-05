@@ -1,3 +1,4 @@
+import { EmptyState } from '@/components/common/empty-state'
 import { PageHeader } from '@/components/common/page-header'
 import { Container } from '@/components/layout/container'
 import { ItemListCard } from '@/components/wiki/item-list-card'
@@ -13,16 +14,23 @@ export default async function ConceptsPage() {
         title="업무 개념"
         description="여신 업무의 개념과 요약 목록입니다."
       />
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
-        {concepts.map(concept => (
-          <ItemListCard
-            key={concept.id}
-            name={concept.name}
-            summary={concept.summary}
-            href={`/concepts/${concept.slug}`}
-          />
-        ))}
-      </div>
+      {/* 공개 항목이 없으면 빈 상태 안내 표시 */}
+      {concepts.length === 0 ? (
+        <div className="mt-8">
+          <EmptyState message="공개된 업무 개념이 없습니다." />
+        </div>
+      ) : (
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          {concepts.map(concept => (
+            <ItemListCard
+              key={concept.id}
+              name={concept.name}
+              summary={concept.summary}
+              href={`/concepts/${concept.slug}`}
+            />
+          ))}
+        </div>
+      )}
     </Container>
   )
 }

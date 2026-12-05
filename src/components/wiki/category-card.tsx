@@ -18,7 +18,10 @@ type CategoryCardProps = {
 // 홈 카테고리 카드 (F001): 용어, 업무 개념, 업무 프로세스 목록으로 진입
 export function CategoryCard({ title, description, href }: CategoryCardProps) {
   return (
-    <Link href={href} className="block rounded-xl focus-visible:outline-none">
+    <Link
+      href={href}
+      className="focus-visible:ring-ring/50 block rounded-xl focus-visible:ring-[3px] focus-visible:outline-none"
+    >
       <Card className="hover:border-primary h-full transition-colors">
         <CardHeader>
           <CardTitle className="text-lg">{title}</CardTitle>
