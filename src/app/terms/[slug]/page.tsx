@@ -3,17 +3,22 @@ import { notFound } from 'next/navigation'
 import { PageHeader } from '@/components/common/page-header'
 import { Container } from '@/components/layout/container'
 import { RelatedItemLinks } from '@/components/wiki/related-item-links'
-import { wikiRepository } from '@/lib/data/wiki-repository'
+import { notionWikiRepository } from '@/lib/data/notion-repository'
+import { getPageBlocks } from '@/lib/notion/blocks'
+import { BlockRenderer } from '@/components/blocks/block-renderer'
 
 interface TermDetailPageProps {
   params: Promise<{ slug: string }>
 }
 
-// F003: 용어 상세 (현재는 더미 데이터 기반 프리뷰, Task 010, 015에서 교체)
+// F003, F008: 용어 상세 (Notion 데이터와 본문 블록 기반, Task 015·018에서 전환)
 export default async function TermDetailPage({ params }: TermDetailPageProps) {
   const { slug } = await params
-  const term = await wikiRepository.getTermBySlug(slug)
+  const term = await notionWikiRepository.getTermBySlug(slug)
   if (!term) notFound()
+
+  // 본문은 공개가 확인된 항목의 페이지에서만 가져온다
+  const blocks = await getPageBlocks(term.id)
 
   return (
     <Container className="py-16">
@@ -23,6 +28,12 @@ export default async function TermDetailPage({ params }: TermDetailPageProps) {
         <h2 className="text-lg font-semibold">정의</h2>
         <p className="leading-7">{term.definition}</p>
       </section>
+
+      {blocks.length > 0 && (
+        <section className="mt-8">
+          <BlockRenderer blocks={blocks} />
+        </section>
+      )}
 
       <section className="mt-8 space-y-3">
         <h2 className="text-lg font-semibold">관련 용어</h2>

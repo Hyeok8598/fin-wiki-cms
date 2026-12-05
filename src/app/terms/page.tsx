@@ -2,11 +2,11 @@ import { EmptyState } from '@/components/common/empty-state'
 import { PageHeader } from '@/components/common/page-header'
 import { Container } from '@/components/layout/container'
 import { ItemListCard } from '@/components/wiki/item-list-card'
-import { wikiRepository } from '@/lib/data/wiki-repository'
+import { notionWikiRepository } from '@/lib/data/notion-repository'
 
-// F002: 용어 목록 (현재는 더미 데이터 기반 프리뷰, Task 009, 015에서 Notion 데이터로 교체)
+// F002: 용어 목록 (Notion 데이터 기반, Task 015에서 전환)
 export default async function TermsPage() {
-  const terms = await wikiRepository.getTerms()
+  const terms = await notionWikiRepository.getTerms()
 
   return (
     <Container className="py-16">

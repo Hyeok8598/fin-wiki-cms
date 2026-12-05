@@ -2,11 +2,11 @@ import { EmptyState } from '@/components/common/empty-state'
 import { PageHeader } from '@/components/common/page-header'
 import { Container } from '@/components/layout/container'
 import { ItemListCard } from '@/components/wiki/item-list-card'
-import { wikiRepository } from '@/lib/data/wiki-repository'
+import { notionWikiRepository } from '@/lib/data/notion-repository'
 
-// F004: 업무 개념 목록 (현재는 더미 데이터 기반 프리뷰, Task 009, 016에서 Notion 데이터로 교체)
+// F004: 업무 개념 목록 (Notion 데이터 기반, Task 016에서 전환)
 export default async function ConceptsPage() {
-  const concepts = await wikiRepository.getConcepts()
+  const concepts = await notionWikiRepository.getConcepts()
 
   return (
     <Container className="py-16">
