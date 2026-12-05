@@ -1,3 +1,4 @@
+import { EmptyState } from '@/components/common/empty-state'
 import { PageHeader } from '@/components/common/page-header'
 import { Container } from '@/components/layout/container'
 import { ItemListCard } from '@/components/wiki/item-list-card'
@@ -13,16 +14,23 @@ export default async function TermsPage() {
         title="용어"
         description="여신 업무의 금융 용어 목록입니다."
       />
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
-        {terms.map(term => (
-          <ItemListCard
-            key={term.id}
-            name={term.name}
-            summary={term.definition}
-            href={`/terms/${term.slug}`}
-          />
-        ))}
-      </div>
+      {/* 공개 항목이 없으면 빈 상태 안내 표시 */}
+      {terms.length === 0 ? (
+        <div className="mt-8">
+          <EmptyState message="공개된 용어가 없습니다." />
+        </div>
+      ) : (
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          {terms.map(term => (
+            <ItemListCard
+              key={term.id}
+              name={term.name}
+              summary={term.definition}
+              href={`/terms/${term.slug}`}
+            />
+          ))}
+        </div>
+      )}
     </Container>
   )
 }

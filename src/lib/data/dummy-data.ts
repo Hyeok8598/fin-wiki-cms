@@ -13,8 +13,10 @@ export const DUMMY_TERMS: Term[] = [
     slug: 'ltv',
     definition: '담보 가치 대비 대출 금액의 비율을 뜻한다.',
     isPublic: true,
-    relatedTerms: [],
-    relatedConcepts: [],
+    relatedTerms: [{ id: 'term-002', slug: 'credit-rating', name: '신용등급' }],
+    relatedConcepts: [
+      { id: 'concept-001', slug: 'credit-review', name: '여신 심사' },
+    ],
     linkedConcepts: [],
     linkedProcesses: [],
   },
@@ -25,8 +27,10 @@ export const DUMMY_TERMS: Term[] = [
     slug: 'credit-rating',
     definition: '차주의 상환 능력을 등급으로 나타낸 것이다.',
     isPublic: true,
-    relatedTerms: [],
-    relatedConcepts: [],
+    relatedTerms: [{ id: 'term-001', slug: 'ltv', name: '담보인정비율' }],
+    relatedConcepts: [
+      { id: 'concept-001', slug: 'credit-review', name: '여신 심사' },
+    ],
     linkedConcepts: [],
     linkedProcesses: [],
   },
@@ -51,10 +55,15 @@ export const DUMMY_CONCEPTS: Concept[] = [
     slug: 'credit-review',
     summary: '대출 신청 건의 상환 가능성과 위험을 평가하는 업무이다.',
     isPublic: true,
-    relatedTerms: [],
+    relatedTerms: [
+      { id: 'term-001', slug: 'ltv', name: '담보인정비율' },
+      { id: 'term-002', slug: 'credit-rating', name: '신용등급' },
+    ],
     relatedConcepts: [],
     reverseRelatedConcepts: [],
-    linkedProcesses: [],
+    linkedProcesses: [
+      { id: 'process-001', slug: 'loan-application', name: '대출 신청 접수' },
+    ],
   },
   {
     id: 'concept-002',
@@ -76,8 +85,10 @@ export const DUMMY_PROCESSES: Process[] = [
     slug: 'loan-application',
     overview: '고객의 대출 신청을 접수하고 필요한 서류를 확인하는 절차이다.',
     isPublic: true,
-    relatedTerms: [],
-    relatedConcepts: [],
+    relatedTerms: [{ id: 'term-001', slug: 'ltv', name: '담보인정비율' }],
+    relatedConcepts: [
+      { id: 'concept-001', slug: 'credit-review', name: '여신 심사' },
+    ],
     // 단계는 순서와 무관하게 저장되어 있어, 조회 계층에서 순서대로 정렬한다
     steps: [
       {

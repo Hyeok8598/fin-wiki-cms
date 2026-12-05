@@ -31,16 +31,23 @@ function toSearchResults<T extends SearchableItem>(
 // F009: 키워드 검색 결과 (현재는 더미 데이터 기준 프리뷰, Task 019에서 Notion 데이터로 교체)
 // 예: /search?q=담보
 export default async function SearchPage({ searchParams }: SearchPageProps) {
-  const { q = '' } = await searchParams
-  const query = q.trim()
+  const { q } = await searchParams
+  const query = (q ?? '').trim()
   const keyword = query.toLowerCase()
 
   if (!keyword) {
     return (
       <Container className="py-16">
-        <PageHeader title="검색 결과" description="검색어를 입력해 주세요." />
+        <PageHeader
+          title="검색 결과"
+          description="용어, 개념, 프로세스를 키워드로 검색할 수 있습니다."
+        />
         <div className="mt-6 max-w-md">
-          <SearchForm />
+          <SearchForm
+            errorMessage={
+              q !== undefined ? '검색어를 입력해 주세요.' : undefined
+            }
+          />
         </div>
       </Container>
     )
