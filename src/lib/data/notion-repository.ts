@@ -14,7 +14,10 @@ import {
   readRichText,
   readTitle,
 } from '@/lib/notion/property-readers'
-import type { WikiRepository } from '@/lib/data/wiki-repository'
+import type {
+  WikiRepository,
+  WikiSearchResult,
+} from '@/lib/data/wiki-repository'
 import type { Concept } from '@/types/concept'
 import type { RelatedItem } from '@/types/common'
 import type { Process } from '@/types/process'
@@ -43,8 +46,11 @@ type WikiSnapshot = {
   processes: Process[]
 }
 
+// 속성 단위 필터 타입 (and 조건의 항목으로 쓸 수 있는 형태)
+type PropertyFilter = Extract<QueryDataSourceFilter, { property: string }>
+
 // 공개 여부 체크박스가 true인 항목만 고르는 필터
-function publicOnly(propertyName: string): QueryDataSourceFilter {
+function publicOnly(propertyName: string): PropertyFilter {
   return { property: propertyName, checkbox: { equals: true } }
 }
 
@@ -295,6 +301,73 @@ function findBySlug<T extends { slug: string }>(
   return items.find(item => item.slug === slug) ?? null
 }
 
+// 공개 항목 중 이름(title)에 키워드가 부분 포함된 항목만 고르는 필터
+function nameSearchFilter(
+  publicPropertyName: string,
+  namePropertyName: string,
+  keyword: string
+): QueryDataSourceFilter {
+  return {
+    and: [
+      publicOnly(publicPropertyName),
+      { property: namePropertyName, title: { contains: keyword } },
+    ],
+  }
+}
+
+// 용어, 업무 개념, 업무 프로세스 DB를 이름 기준으로 병렬 검색한다
+// 관계 해석 없이 id, name, slug만 읽으며, 빈 키워드는 Notion을 호출하지 않는다
+async function searchWikiByName(keyword: string): Promise<WikiSearchResult> {
+  const normalizedKeyword = keyword.trim()
+  if (!normalizedKeyword) {
+    return { terms: [], concepts: [], processes: [] }
+  }
+
+  try {
+    const [termPages, conceptPages, processPages] = await Promise.all([
+      queryAllPages(
+        requireDatabaseId(env.NOTION_TERM_DB_ID, 'NOTION_TERM_DB_ID'),
+        nameSearchFilter(
+          TERM_PROPERTIES.isPublic,
+          TERM_PROPERTIES.name,
+          normalizedKeyword
+        )
+      ),
+      queryAllPages(
+        requireDatabaseId(env.NOTION_CONCEPT_DB_ID, 'NOTION_CONCEPT_DB_ID'),
+        nameSearchFilter(
+          CONCEPT_PROPERTIES.isPublic,
+          CONCEPT_PROPERTIES.name,
+          normalizedKeyword
+        )
+      ),
+      queryAllPages(
+        requireDatabaseId(env.NOTION_PROCESS_DB_ID, 'NOTION_PROCESS_DB_ID'),
+        nameSearchFilter(
+          PROCESS_PROPERTIES.isPublic,
+          PROCESS_PROPERTIES.name,
+          normalizedKeyword
+        )
+      ),
+    ])
+
+    return {
+      terms: termPages.map(page =>
+        toRelatedItem(page, TERM_PROPERTIES.name, TERM_PROPERTIES.slug)
+      ),
+      concepts: conceptPages.map(page =>
+        toRelatedItem(page, CONCEPT_PROPERTIES.name, CONCEPT_PROPERTIES.slug)
+      ),
+      processes: processPages.map(page =>
+        toRelatedItem(page, PROCESS_PROPERTIES.name, PROCESS_PROPERTIES.slug)
+      ),
+    }
+  } catch (error) {
+    console.error('[notion] 키워드 검색 실패:', describeError(error))
+    throw error instanceof WikiDataError ? error : new WikiDataError(error)
+  }
+}
+
 // Notion 구현체. 공개 항목만 반환하며 오류 시 고정 메시지의 WikiDataError를 던진다
 export const notionWikiRepository: WikiRepository = {
   async getTerms() {
@@ -314,5 +387,8 @@ export const notionWikiRepository: WikiRepository = {
   },
   async getProcessBySlug(slug) {
     return findBySlug((await loadWikiSnapshot()).processes, slug)
+  },
+  async searchByName(keyword) {
+    return searchWikiByName(keyword)
   },
 }

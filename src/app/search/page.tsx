@@ -2,40 +2,28 @@ import { PageHeader } from '@/components/common/page-header'
 import { Container } from '@/components/layout/container'
 import { SearchForm } from '@/components/wiki/search-form'
 import { SearchResultSection } from '@/components/wiki/search-result-section'
-import { wikiRepository } from '@/lib/data/wiki-repository'
+import { notionWikiRepository } from '@/lib/data/notion-repository'
+import type { RelatedItem } from '@/types/common'
 
 interface SearchPageProps {
   searchParams: Promise<{ q?: string }>
 }
 
-type SearchableItem = {
-  name: string
-  slug: string
+// 검색 결과 항목을 결과 링크 형태(이름, 상세 경로)로 바꾼다
+function toResultItems(items: RelatedItem[], basePath: string) {
+  return items.map(item => ({
+    name: item.name,
+    href: `${basePath}/${item.slug}`,
+  }))
 }
 
-// 이름 또는 본문(정의/요약/개요)에 검색어가 포함된 항목만 골라 결과 링크 형태로 바꾼다
-function toSearchResults<T extends SearchableItem>(
-  items: T[],
-  basePath: string,
-  keyword: string,
-  getBody: (item: T) => string
-) {
-  return items
-    .filter(item => {
-      const haystack = `${item.name} ${getBody(item)}`.toLowerCase()
-      return haystack.includes(keyword)
-    })
-    .map(item => ({ name: item.name, href: `${basePath}/${item.slug}` }))
-}
-
-// F009: 키워드 검색 결과 (현재는 더미 데이터 기준 프리뷰, Task 019에서 Notion 데이터로 교체)
+// F009: 키워드 검색 결과 (Notion 데이터 기준, 이름 필드만 검색한다)
 // 예: /search?q=담보
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const { q } = await searchParams
   const query = (q ?? '').trim()
-  const keyword = query.toLowerCase()
 
-  if (!keyword) {
+  if (!query) {
     return (
       <Container className="py-16">
         <PageHeader
@@ -53,11 +41,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     )
   }
 
-  const [terms, concepts, processes] = await Promise.all([
-    wikiRepository.getTerms(),
-    wikiRepository.getConcepts(),
-    wikiRepository.getProcesses(),
-  ])
+  const { terms, concepts, processes } =
+    await notionWikiRepository.searchByName(query)
 
   return (
     <Container className="py-16">
@@ -71,25 +56,15 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         <SearchResultSection
           title="용어"
-          items={toSearchResults(terms, '/terms', keyword, t => t.definition)}
+          items={toResultItems(terms, '/terms')}
         />
         <SearchResultSection
           title="업무 개념"
-          items={toSearchResults(
-            concepts,
-            '/concepts',
-            keyword,
-            c => c.summary
-          )}
+          items={toResultItems(concepts, '/concepts')}
         />
         <SearchResultSection
           title="업무 프로세스"
-          items={toSearchResults(
-            processes,
-            '/processes',
-            keyword,
-            p => p.overview
-          )}
+          items={toResultItems(processes, '/processes')}
         />
       </div>
     </Container>
