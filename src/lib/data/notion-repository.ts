@@ -3,6 +3,7 @@ import type {
   QueryDataSourceFilter,
 } from '@notionhq/client'
 import { APIResponseError } from '@notionhq/client'
+import { unstable_cache } from 'next/cache'
 
 import { env } from '@/lib/env'
 import { WikiDataError } from '@/lib/notion/errors'
@@ -293,6 +294,21 @@ async function loadWikiSnapshot(): Promise<WikiSnapshot> {
   }
 }
 
+// 스냅샷 캐시 재검증 주기(초). 이 시간이 지나야 다음 요청에서 Notion을 다시 조회한다
+const SNAPSHOT_REVALIDATE_SECONDS = 60
+// 스냅샷 캐시 무효화 태그. revalidateTag로 즉시 비울 때 사용한다
+const WIKI_SNAPSHOT_CACHE_TAG = 'wiki-snapshot'
+
+// 스냅샷을 Data Cache에 저장한다. 실패한 조회는 캐시되지 않는다
+const getCachedWikiSnapshot = unstable_cache(
+  loadWikiSnapshot,
+  [WIKI_SNAPSHOT_CACHE_TAG],
+  {
+    tags: [WIKI_SNAPSHOT_CACHE_TAG],
+    revalidate: SNAPSHOT_REVALIDATE_SECONDS,
+  }
+)
+
 // 슬러그로 항목을 찾는다. 스냅샷에는 공개 항목만 있으므로 비공개 항목은 null이 된다
 function findBySlug<T extends { slug: string }>(
   items: T[],
@@ -371,22 +387,22 @@ async function searchWikiByName(keyword: string): Promise<WikiSearchResult> {
 // Notion 구현체. 공개 항목만 반환하며 오류 시 고정 메시지의 WikiDataError를 던진다
 export const notionWikiRepository: WikiRepository = {
   async getTerms() {
-    return (await loadWikiSnapshot()).terms
+    return (await getCachedWikiSnapshot()).terms
   },
   async getTermBySlug(slug) {
-    return findBySlug((await loadWikiSnapshot()).terms, slug)
+    return findBySlug((await getCachedWikiSnapshot()).terms, slug)
   },
   async getConcepts() {
-    return (await loadWikiSnapshot()).concepts
+    return (await getCachedWikiSnapshot()).concepts
   },
   async getConceptBySlug(slug) {
-    return findBySlug((await loadWikiSnapshot()).concepts, slug)
+    return findBySlug((await getCachedWikiSnapshot()).concepts, slug)
   },
   async getProcesses() {
-    return (await loadWikiSnapshot()).processes
+    return (await getCachedWikiSnapshot()).processes
   },
   async getProcessBySlug(slug) {
-    return findBySlug((await loadWikiSnapshot()).processes, slug)
+    return findBySlug((await getCachedWikiSnapshot()).processes, slug)
   },
   async searchByName(keyword) {
     return searchWikiByName(keyword)
