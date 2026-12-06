@@ -14,6 +14,8 @@ const envSchema = z.object({
   NOTION_CONCEPT_DB_ID: z.string().optional(),
   NOTION_PROCESS_DB_ID: z.string().optional(),
   NOTION_PROCESS_STEP_DB_ID: z.string().optional(),
+  // 데이터 소스 선택. dummy는 E2E 테스트 전용이며 기본값은 notion이다
+  WIKI_DATA_SOURCE: z.enum(['notion', 'dummy']).default('notion'),
 })
 
 export const env = envSchema.parse({
@@ -25,6 +27,7 @@ export const env = envSchema.parse({
   NOTION_CONCEPT_DB_ID: process.env.NOTION_CONCEPT_DB_ID,
   NOTION_PROCESS_DB_ID: process.env.NOTION_PROCESS_DB_ID,
   NOTION_PROCESS_STEP_DB_ID: process.env.NOTION_PROCESS_STEP_DB_ID,
+  WIKI_DATA_SOURCE: process.env.WIKI_DATA_SOURCE,
 })
 
 export type Env = z.infer<typeof envSchema>

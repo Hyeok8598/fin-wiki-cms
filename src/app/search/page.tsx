@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+
 import { PageHeader } from '@/components/common/page-header'
 import { Container } from '@/components/layout/container'
 import { SearchForm } from '@/components/wiki/search-form'
@@ -15,6 +17,13 @@ function toResultItems(items: RelatedItem[], basePath: string) {
     name: item.name,
     href: `${basePath}/${item.slug}`,
   }))
+}
+
+// 검색 결과 URL은 색인하지 않는다 (쿼리마다 내용이 달라 중복 페이지가 많아짐)
+export const metadata: Metadata = {
+  title: '검색 결과',
+  description: '용어, 개념, 프로세스를 키워드로 검색합니다.',
+  robots: { index: false },
 }
 
 // F009: 키워드 검색 결과 (Notion 데이터 기준, 이름 필드만 검색한다)

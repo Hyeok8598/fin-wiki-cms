@@ -15,6 +15,7 @@ import {
   readRichText,
   readTitle,
 } from '@/lib/notion/property-readers'
+import { dummyWikiRepository } from '@/lib/data/wiki-repository'
 import type {
   WikiRepository,
   WikiSearchResult,
@@ -385,7 +386,7 @@ async function searchWikiByName(keyword: string): Promise<WikiSearchResult> {
 }
 
 // Notion 구현체. 공개 항목만 반환하며 오류 시 고정 메시지의 WikiDataError를 던진다
-export const notionWikiRepository: WikiRepository = {
+const liveNotionRepository: WikiRepository = {
   async getTerms() {
     return (await getCachedWikiSnapshot()).terms
   },
@@ -408,3 +409,8 @@ export const notionWikiRepository: WikiRepository = {
     return searchWikiByName(keyword)
   },
 }
+
+// WIKI_DATA_SOURCE=dummy이면 Notion 대신 더미 데이터를 쓴다 (E2E 테스트 전용)
+// 페이지는 이 이름을 그대로 쓰므로, 데이터 소스 전환은 이 한 곳에서만 일어난다
+export const notionWikiRepository: WikiRepository =
+  env.WIKI_DATA_SOURCE === 'dummy' ? dummyWikiRepository : liveNotionRepository
