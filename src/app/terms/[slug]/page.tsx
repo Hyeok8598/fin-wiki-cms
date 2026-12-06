@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { PageHeader } from '@/components/common/page-header'
@@ -6,9 +7,24 @@ import { RelatedItemLinks } from '@/components/wiki/related-item-links'
 import { notionWikiRepository } from '@/lib/data/notion-repository'
 import { getPageBlocks } from '@/lib/notion/blocks'
 import { BlockRenderer } from '@/components/blocks/block-renderer'
+import { toMetaDescription } from '@/lib/site'
 
 interface TermDetailPageProps {
   params: Promise<{ slug: string }>
+}
+
+// 용어 이름과 정의로 페이지 제목과 설명을 만든다. 없는 항목은 찾을 수 없음으로 표시한다
+export async function generateMetadata({
+  params,
+}: TermDetailPageProps): Promise<Metadata> {
+  const { slug } = await params
+  const term = await notionWikiRepository.getTermBySlug(slug)
+  if (!term) return { title: '찾을 수 없음', robots: { index: false } }
+
+  return {
+    title: term.name,
+    description: toMetaDescription(term.definition),
+  }
 }
 
 // F003, F008: 용어 상세 (Notion 데이터와 본문 블록 기반, Task 015·018에서 전환)

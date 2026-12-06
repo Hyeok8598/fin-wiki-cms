@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { PageHeader } from '@/components/common/page-header'
@@ -6,9 +7,24 @@ import { RelatedItemLinks } from '@/components/wiki/related-item-links'
 import { notionWikiRepository } from '@/lib/data/notion-repository'
 import { getPageBlocks } from '@/lib/notion/blocks'
 import { BlockRenderer } from '@/components/blocks/block-renderer'
+import { toMetaDescription } from '@/lib/site'
 
 interface ConceptDetailPageProps {
   params: Promise<{ slug: string }>
+}
+
+// 개념 이름과 요약으로 페이지 제목과 설명을 만든다. 없는 항목은 찾을 수 없음으로 표시한다
+export async function generateMetadata({
+  params,
+}: ConceptDetailPageProps): Promise<Metadata> {
+  const { slug } = await params
+  const concept = await notionWikiRepository.getConceptBySlug(slug)
+  if (!concept) return { title: '찾을 수 없음', robots: { index: false } }
+
+  return {
+    title: concept.name,
+    description: toMetaDescription(concept.summary),
+  }
 }
 
 // F005, F008: 업무 개념 상세 (Notion 데이터와 본문 블록 기반, Task 016·018에서 전환)

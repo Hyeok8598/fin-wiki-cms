@@ -1,8 +1,15 @@
+import type { Metadata } from 'next'
+
 import { EmptyState } from '@/components/common/empty-state'
 import { PageHeader } from '@/components/common/page-header'
 import { Container } from '@/components/layout/container'
 import { ItemListCard } from '@/components/wiki/item-list-card'
 import { notionWikiRepository } from '@/lib/data/notion-repository'
+
+export const metadata: Metadata = {
+  title: '용어',
+  description: '여신 업무의 금융 용어 목록입니다.',
+}
 
 // F002: 용어 목록 (Notion 데이터 기반, Task 015에서 전환)
 export default async function TermsPage() {

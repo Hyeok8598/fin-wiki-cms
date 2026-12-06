@@ -4,6 +4,7 @@ import './globals.css'
 import { ThemeProvider } from '@/components/providers/theme-provider'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
+import { SITE_NAME, getSiteUrl } from '@/lib/site'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -15,10 +16,20 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 })
 
+// 하위 페이지는 title을 "페이지명 | 사이트명" 형식으로 채운다
 export const metadata: Metadata = {
-  title: 'fin-wiki-cms - 여신 업무 위키',
+  metadataBase: getSiteUrl(),
+  title: {
+    default: `${SITE_NAME} - 여신 업무 위키`,
+    template: `%s | ${SITE_NAME}`,
+  },
   description:
     '여신 업무의 금융 용어, 업무 개념, 업무 프로세스를 제공하는 웹 위키',
+  openGraph: {
+    siteName: SITE_NAME,
+    locale: 'ko_KR',
+    type: 'website',
+  },
 }
 
 export default function RootLayout({

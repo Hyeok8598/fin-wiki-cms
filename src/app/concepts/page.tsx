@@ -1,10 +1,17 @@
 import { EmptyState } from '@/components/common/empty-state'
+import type { Metadata } from 'next'
+
 import { PageHeader } from '@/components/common/page-header'
 import { Container } from '@/components/layout/container'
 import { ItemListCard } from '@/components/wiki/item-list-card'
 import { notionWikiRepository } from '@/lib/data/notion-repository'
 
 // F004: 업무 개념 목록 (Notion 데이터 기반, Task 016에서 전환)
+export const metadata: Metadata = {
+  title: '업무 개념',
+  description: '여신 업무의 개념과 요약 목록입니다.',
+}
+
 export default async function ConceptsPage() {
   const concepts = await notionWikiRepository.getConcepts()
 

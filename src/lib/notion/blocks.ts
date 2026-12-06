@@ -5,6 +5,8 @@ import type {
 } from '@notionhq/client'
 import { APIResponseError, isFullBlock } from '@notionhq/client'
 
+import { env } from '@/lib/env'
+import { DUMMY_BLOCKS } from '@/lib/data/dummy-blocks'
 import { WikiDataError } from '@/lib/notion/errors'
 import { getNotionClient } from '@/lib/notion/client'
 import type { Block, ListBlock } from '@/types/block'
@@ -105,6 +107,9 @@ async function mapBlock(block: BlockObjectResponse): Promise<Block> {
 // 페이지 본문 블록을 Block 배열로 변환한다
 // 연속된 글머리 기호/번호 목록 항목은 하나의 list 블록으로 묶고, 원래 순서를 유지한다
 export async function getPageBlocks(pageId: string): Promise<Block[]> {
+  // E2E 테스트 전용: 더미 데이터 모드에서는 Notion 본문 대신 더미 블록을 쓴다
+  if (env.WIKI_DATA_SOURCE === 'dummy') return DUMMY_BLOCKS
+
   try {
     const children = await listAllChildren(pageId)
     const blocks: Block[] = []
