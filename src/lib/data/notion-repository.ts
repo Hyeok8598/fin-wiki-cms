@@ -21,7 +21,7 @@ import type {
   WikiSearchResult,
 } from '@/lib/data/wiki-repository'
 import type { Concept } from '@/types/concept'
-import type { RelatedItem } from '@/types/common'
+import type { ContentVisibility, RelatedItem } from '@/types/common'
 import type { Process } from '@/types/process'
 import type { ProcessStep } from '@/types/process-step'
 import type { Term } from '@/types/term'
@@ -42,7 +42,7 @@ type RelatedIndexes = {
   processes: RelatedIndex
 }
 
-type WikiSnapshot = {
+export type WikiSnapshot = {
   terms: Term[]
   concepts: Concept[]
   processes: Process[]
@@ -54,6 +54,14 @@ type PropertyFilter = Extract<QueryDataSourceFilter, { property: string }>
 // 공개 여부 체크박스가 true인 항목만 고르는 필터
 function publicOnly(propertyName: string): PropertyFilter {
   return { property: propertyName, checkbox: { equals: true } }
+}
+
+// 공개 범위에 맞는 조회 필터. all이면 필터를 두지 않아 비공개 항목도 가져온다
+function visibilityFilter(
+  visibility: ContentVisibility,
+  propertyName: string
+): PropertyFilter | undefined {
+  return visibility === 'public' ? publicOnly(propertyName) : undefined
 }
 
 function requireDatabaseId(databaseId: string | undefined, envName: string) {
@@ -236,23 +244,26 @@ function toProcess(
   }
 }
 
-// 4개 데이터베이스를 한 번에 읽어 공개 항목 스냅샷을 만든다
-// 공개 항목 조회 필터와 relation 인덱스 정책이 모든 조회 함수에 같은 방식으로 적용된다
-async function loadWikiSnapshot(): Promise<WikiSnapshot> {
+// 4개 데이터베이스를 한 번에 읽어 스냅샷을 만든다
+// visibility가 public이면 공개 항목만, all이면 비공개 항목까지 담는다
+// relation 인덱스는 같은 스냅샷 안의 항목만 참조하므로, 범위에 따라 결과가 자동으로 맞춰진다
+export async function loadWikiSnapshot(
+  visibility: ContentVisibility
+): Promise<WikiSnapshot> {
   try {
     const [termPages, conceptPages, processPages, stepPages] =
       await Promise.all([
         queryAllPages(
           requireDatabaseId(env.NOTION_TERM_DB_ID, 'NOTION_TERM_DB_ID'),
-          publicOnly(TERM_PROPERTIES.isPublic)
+          visibilityFilter(visibility, TERM_PROPERTIES.isPublic)
         ),
         queryAllPages(
           requireDatabaseId(env.NOTION_CONCEPT_DB_ID, 'NOTION_CONCEPT_DB_ID'),
-          publicOnly(CONCEPT_PROPERTIES.isPublic)
+          visibilityFilter(visibility, CONCEPT_PROPERTIES.isPublic)
         ),
         queryAllPages(
           requireDatabaseId(env.NOTION_PROCESS_DB_ID, 'NOTION_PROCESS_DB_ID'),
-          publicOnly(PROCESS_PROPERTIES.isPublic)
+          visibilityFilter(visibility, PROCESS_PROPERTIES.isPublic)
         ),
         // 단계에는 공개 여부가 없으므로 전체를 읽고, 공개 프로세스에 속한 단계만 남긴다
         queryAllPages(
@@ -301,8 +312,9 @@ const SNAPSHOT_REVALIDATE_SECONDS = 60
 const WIKI_SNAPSHOT_CACHE_TAG = 'wiki-snapshot'
 
 // 스냅샷을 Data Cache에 저장한다. 실패한 조회는 캐시되지 않는다
+// 공개 화면 전용 캐시: 항상 public 범위만 캐시한다 (비공개 항목이 캐시에 들어가지 않도록)
 const getCachedWikiSnapshot = unstable_cache(
-  loadWikiSnapshot,
+  () => loadWikiSnapshot('public'),
   [WIKI_SNAPSHOT_CACHE_TAG],
   {
     tags: [WIKI_SNAPSHOT_CACHE_TAG],

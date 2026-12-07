@@ -4,13 +4,20 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { Separator } from '@/components/ui/separator'
-import { NAV_ITEMS, isActiveNavItem } from '@/config/navigation'
+import { NAV_ITEMS, isActiveNavItem, resolveNavHref } from '@/config/navigation'
+import { AdminSessionControls } from '@/components/admin/admin-session-controls'
 
 interface MobileNavProps {
   onClose: () => void
+  isAdmin: boolean
+  onAdminSessionEnd: () => void
 }
 
-export function MobileNav({ onClose }: MobileNavProps) {
+export function MobileNav({
+  onClose,
+  isAdmin,
+  onAdminSessionEnd,
+}: MobileNavProps) {
   const pathname = usePathname()
 
   return (
@@ -20,12 +27,13 @@ export function MobileNav({ onClose }: MobileNavProps) {
         <Separator className="mb-4" />
         <nav className="space-y-1">
           {NAV_ITEMS.map(item => {
-            const isActive = isActiveNavItem(pathname, item.href)
+            const href = resolveNavHref(item, isAdmin)
+            const isActive = isActiveNavItem(pathname, href)
 
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={href}
                 onClick={onClose}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
@@ -38,6 +46,14 @@ export function MobileNav({ onClose }: MobileNavProps) {
             )
           })}
         </nav>
+        {/* 관리자 로그인 상태에서만 보이는 버튼 (모바일) */}
+        <div className="mt-4">
+          <AdminSessionControls
+            isAdmin={isAdmin}
+            onSessionEnd={onAdminSessionEnd}
+            onNavigate={onClose}
+          />
+        </div>
       </div>
     </div>
   )
