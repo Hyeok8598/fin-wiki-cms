@@ -17,11 +17,14 @@ import { MobileNav } from '@/components/navigation/mobile-nav'
 import { Container } from '@/components/layout/container'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { SearchForm } from '@/components/wiki/search-form'
+import { AdminSessionControls } from '@/components/admin/admin-session-controls'
+import { useAdminSession } from '@/lib/auth/use-admin-session'
 
 // 헤더 반응형 기준은 CSS breakpoint(md, 768px 이상이 데스크톱)로만 나눈다
 // JS 미디어 쿼리는 첫 렌더에 값이 없어 모바일에서 데스크톱 메뉴가 잠깐 보이는 문제가 있어 사용하지 않는다
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [isAdmin, setIsAdmin] = useAdminSession()
 
   return (
     <header className="bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50 w-full border-b backdrop-blur">
@@ -34,7 +37,7 @@ export function Header() {
             </Link>
 
             <div className="hidden md:block">
-              <MainNav />
+              <MainNav isAdmin={isAdmin} />
             </div>
           </div>
 
@@ -43,6 +46,14 @@ export function Header() {
             {/* 데스크톱 검색창 (F009, F011): 모바일은 /search 페이지에서 검색한다 */}
             <div className="hidden w-64 md:block">
               <SearchForm />
+            </div>
+
+            {/* 관리자 로그인 상태에서만 보이는 버튼 (데스크톱) */}
+            <div className="hidden md:block">
+              <AdminSessionControls
+                isAdmin={isAdmin}
+                onSessionEnd={() => setIsAdmin(false)}
+              />
             </div>
 
             <ThemeToggle />
@@ -62,7 +73,11 @@ export function Header() {
                     <SheetTitle>메뉴</SheetTitle>
                     <SheetDescription>사이트 메뉴 목록</SheetDescription>
                   </SheetHeader>
-                  <MobileNav onClose={() => setMobileMenuOpen(false)} />
+                  <MobileNav
+                    onClose={() => setMobileMenuOpen(false)}
+                    isAdmin={isAdmin}
+                    onAdminSessionEnd={() => setIsAdmin(false)}
+                  />
                 </SheetContent>
               </Sheet>
             </div>
